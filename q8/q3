@@ -1,0 +1,65 @@
+#include <iostream>
+#include <algorithm>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* left;
+    Node* right;
+};
+
+Node* insert(Node* root, int key) {
+    if (!root) return new Node{key, NULL, NULL};
+    if (key < root->data) root->left = insert(root->left, key);
+    else if (key > root->data) root->right = insert(root->right, key);
+    return root;
+}
+
+// Delete node
+Node* findMin(Node* root) {
+    while (root->left) root = root->left;
+    return root;
+}
+
+Node* deleteNode(Node* root, int key) {
+    if (!root) return root;
+
+    if (key < root->data) root->left = deleteNode(root->left, key);
+    else if (key > root->data) root->right = deleteNode(root->right, key);
+    else {
+        if (!root->left) return root->right;
+        else if (!root->right) return root->left;
+
+        Node* temp = findMin(root->right);
+        root->data = temp->data;
+        root->right = deleteNode(root->right, temp->data);
+    }
+    return root;
+}
+
+// Max depth
+int maxDepth(Node* root) {
+    if (!root) return 0;
+    return 1 + max(maxDepth(root->left), maxDepth(root->right));
+}
+
+// Min depth
+int minDepth(Node* root) {
+    if (!root) return 0;
+    if (!root->left) return 1 + minDepth(root->right);
+    if (!root->right) return 1 + minDepth(root->left);
+    return 1 + min(minDepth(root->left), minDepth(root->right));
+}
+
+int main() {
+    Node* root = NULL;
+    int arr[] = {50, 30, 20, 40, 70, 60, 80};
+    for (int x : arr) root = insert(root, x);
+
+    root = deleteNode(root, 30);
+
+    cout << "Max Depth = " << maxDepth(root) << endl;
+    cout << "Min Depth = " << minDepth(root) << endl;
+
+    return 0;
+}
